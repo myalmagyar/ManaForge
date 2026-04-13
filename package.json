@@ -1,0 +1,9 @@
+{
+  "name": "mtg-mana-forge",
+  "version": "1.0.0",
+  "description": "Offline MTG collection analyzer with deck suggestions and upgrade recommendations.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

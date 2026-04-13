@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mana Forge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Manrope:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="table-glow table-glow-left"></div>
+    <div class="table-glow table-glow-right"></div>
+
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <div>
+            <p class="eyebrow">Mana Forge</p>
+            <h1>Turn a loose MTG mana box into real deck options.</h1>
+            <p class="lede">
+              Import a collection file or paste a card list, then see the decks, commanders,
+              and upgrades your box already supports.
+            </p>
+          </div>
+
+          <div class="hero-runes" aria-hidden="true">
+            <span>W</span>
+            <span>U</span>
+            <span>B</span>
+            <span>R</span>
+            <span>G</span>
+          </div>
+        </div>
+
+        <div class="hero-card">
+          <p class="meta">Accepted Formats</p>
+          <div class="sigil-grid">
+            <div class="sigil-cell">
+              <strong>Text</strong>
+              <span>`1 Arcane Signet`</span>
+            </div>
+            <div class="sigil-cell">
+              <strong>CSV</strong>
+              <span>`quantity,name,category,colors`</span>
+            </div>
+            <div class="sigil-cell">
+              <strong>JSON</strong>
+              <span>`name` + `quantity` arrays</span>
+            </div>
+            <div class="sigil-cell">
+              <strong>Goal</strong>
+              <span>Deck fits and upgrade paths</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="panel form-panel">
+          <div class="panel-heading">
+            <h2>Collection Upload</h2>
+            <p>Paste a deckbox export, a simple list, or JSON.</p>
+          </div>
+
+          <form id="analyze-form">
+            <div class="control-grid">
+              <label class="field">
+                <span>Collection file</span>
+                <input
+                  id="collection-file"
+                  type="file"
+                  accept=".txt,.csv,.json,text/plain,text/csv,application/json"
+                />
+              </label>
+
+              <label class="field">
+                <span>Format</span>
+                <select id="format">
+                  <option value="Any">Any</option>
+                  <option value="Commander" selected>Commander</option>
+                  <option value="Pioneer">Pioneer</option>
+                  <option value="Casual 60">Casual 60</option>
+                </select>
+              </label>
+
+              <label class="field field-full">
+                <span>Preferred colors</span>
+                <div class="color-grid">
+                  <label><input type="checkbox" name="colors" value="W" /> White</label>
+                  <label><input type="checkbox" name="colors" value="U" /> Blue</label>
+                  <label><input type="checkbox" name="colors" value="B" /> Black</label>
+                  <label><input type="checkbox" name="colors" value="R" /> Red</label>
+                  <label><input type="checkbox" name="colors" value="G" /> Green</label>
+                </div>
+              </label>
+
+              <label class="field field-full">
+                <span>Upgrade budget</span>
+                <input id="budget" type="text" placeholder="$50, under $100, budgetless..." />
+              </label>
+
+              <label class="field">
+                <span>Minimum power</span>
+                <select id="power-band">
+                  <option value="Any">Any</option>
+                  <option value="Kitchen Table">Kitchen Table</option>
+                  <option value="Focused Casual" selected>Focused Casual</option>
+                  <option value="Mid Power">Mid Power</option>
+                  <option value="Competitive Shell">Competitive Shell</option>
+                </select>
+              </label>
+
+              <label class="field preference-toggle">
+                <span>Commander-first mode</span>
+                <label class="toggle-card">
+                  <input id="commander-first" type="checkbox" />
+                  <span>Prioritize decks where you already own or can easily buy the commander</span>
+                </label>
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Collection list</span>
+              <textarea id="collection-input" rows="16" spellcheck="false">
+1 Sol Ring
+1 Arcane Signet
+1 Command Tower
+1 Swords to Plowshares
+1 Counterspell
+1 Rhystic Study
+1 Smothering Tithe
+1 Hallowed Fountain
+1 Cultivate
+1 Kodama's Reach
+1 Parallel Lives
+1 Skullclamp
+1 Temple Garden
+1 Heroic Intervention
+1 Llanowar Elves
+1 Sakura-Tribe Elder
+1 Animate Dead
+1 Eternal Witness
+1 Victimize
+1 Overgrown Tomb
+1 Meren of Clan Nel Toth
+4 Plains
+4 Island
+4 Forest
+2 Swamp
+1 Sea of Clouds</textarea
+              >
+            </label>
+
+            <div class="actions">
+              <div class="action-row">
+                <button type="submit" id="analyze-button">Analyze collection</button>
+                <button type="button" id="save-collection" class="secondary-button">Replace saved</button>
+                <button type="button" id="merge-collection" class="secondary-button">Merge into saved</button>
+                <button type="button" id="load-collection" class="secondary-button">Load saved</button>
+              </div>
+              <p id="status" class="status">Ready.</p>
+            </div>
+          </form>
+
+          <div class="saved-collection">
+            <div class="panel-heading saved-heading">
+              <h2>Saved Collection</h2>
+              <p>One persistent collection. Multiple deck recommendations can come from it.</p>
+            </div>
+
+            <div id="saved-summary" class="summary empty-state">
+              No saved collection yet. Use `Replace saved` or `Merge into saved`.
+            </div>
+
+            <div class="saved-add-row">
+              <input id="saved-card-qty" type="number" min="1" value="1" />
+              <input id="saved-card-name" type="text" placeholder="Add a card to the saved collection" />
+              <button type="button" id="add-saved-card" class="secondary-button">Add card</button>
+              <button type="button" id="clear-saved" class="secondary-button">Clear saved</button>
+            </div>
+
+            <div id="saved-list" class="saved-list"></div>
+          </div>
+        </section>
+
+        <section class="panel results-panel">
+          <div class="panel-heading">
+            <h2>Deck Recommendations</h2>
+            <p>Fit score, commander match, missing staples, and budget-aware upgrades.</p>
+          </div>
+
+          <div id="summary" class="summary empty-state">
+            Run an analysis to see collection coverage and best-fit decks.
+          </div>
+          <div id="carousel-shell" class="carousel-shell is-hidden">
+            <div class="carousel-toolbar">
+              <button type="button" id="prev-deck" class="carousel-button" aria-label="Previous deck">
+                ←
+              </button>
+              <div id="results-count" class="carousel-count">0 suggestions</div>
+              <button type="button" id="next-deck" class="carousel-button" aria-label="Next deck">
+                →
+              </button>
+            </div>
+            <div id="results" class="results-grid"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
